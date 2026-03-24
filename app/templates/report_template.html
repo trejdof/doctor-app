@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @page { size: A4; margin: 1cm 1.5cm 0.5cm; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, 'DejaVu Sans', sans-serif;
+      font-size: 11pt;
+      color: #1a1a1a;
+      line-height: 1.55;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    /* ── Page 2 ───────────────────────────────────────── */
+    .page2-wrapper { page-break-before: always; }
+
+    /* ── Header ───────────────────────────────────────── */
+    .doc-header {
+      margin-bottom: 8pt;
+    }
+    .ordination-name {
+      font-size: 11pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5pt;
+      line-height: 1.5;
+      text-align: center;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .doc-header .contact {
+      font-size: 9pt;
+      color: #444;
+      margin-top: 3pt;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    hr {
+      border: none;
+      border-top: 1pt solid #1a1a1a;
+      margin: 6pt 0;
+    }
+
+    /* ── Patient box ──────────────────────────────────── */
+    .doc-patient {
+      background: #F4F4F4;
+      border-left: 2pt solid #1a1a1a;
+      padding: 5pt 10pt;
+      margin: 6pt 0 10pt;
+      font-size: 9.5pt;
+    }
+    .doc-patient__row { display: flex; column-gap: 16pt; row-gap: 2pt; flex-wrap: wrap; }
+    .doc-patient__label { font-size: 7.5pt; color: #555; text-transform: uppercase; letter-spacing: 0.3pt; }
+    .doc-patient__value { font-weight: bold; line-height: 1.3; }
+
+    /* ── Sections ─────────────────────────────────────── */
+    .doc-section {
+      margin-bottom: 12pt;
+      page-break-inside: avoid;
+    }
+    .doc-section h3 {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.7pt;
+      color: #1a1a1a;
+      border-bottom: 0.5pt solid #1a1a1a;
+      padding-bottom: 2pt;
+      margin-bottom: 5pt;
+    }
+    .doc-section p {
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      font-size: 9.5pt;
+    }
+    .diag-line { display: flex; gap: 12pt; align-items: baseline; }
+    .mkb { font-size: 9pt; color: #555; font-style: italic; }
+
+    /* ── Footer ───────────────────────────────────────── */
+    .doc-footer {
+      margin-top: 65pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .doc-footer__left .footer-date { font-size: 10pt; }
+    .doc-footer__right {
+      text-align: center;
+      min-width: 160pt;
+    }
+    .doc-footer__right .sig-line {
+      border-top: 1pt solid #1a1a1a;
+      margin-bottom: 4pt;
+    }
+    .doc-footer__right .sig-name { font-size: 9.5pt; color: #444; }
+    .doc-footer__right .doctor-specialty { font-size: 8.5pt; color: #666; margin-top: 1pt; }
+  </style>
+</head>
+<body>
+
+<div class="doc-header">
+    {% if ordination_name %}
+    <div class="ordination-name">{{ ordination_name }}</div>
+    {% endif %}
+    {% if doctor_address or doctor_phone %}
+    <div class="contact">
+      {% if doctor_address %}<span>{{ doctor_address }}</span>{% endif %}
+      {% if doctor_phone %}<span>Tel: {{ doctor_phone }}</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <hr>
+
+  <div class="doc-patient">
+    <div class="doc-patient__row">
+      <div class="doc-patient__item">
+        <div class="doc-patient__label">Pacijent</div>
+        <div class="doc-patient__value">{{ patient_name }}</div>
+      </div>
+      <div class="doc-patient__item">
+        <div class="doc-patient__label">Datum rođenja</div>
+        <div class="doc-patient__value">{{ patient_dob }}</div>
+      </div>
+      {% if patient_jmbg %}
+      <div class="doc-patient__item">
+        <div class="doc-patient__label">JMBG</div>
+        <div class="doc-patient__value">{{ patient_jmbg }}</div>
+      </div>
+      {% endif %}
+      {% if patient_address %}
+      <div class="doc-patient__item">
+        <div class="doc-patient__label">Adresa</div>
+        <div class="doc-patient__value">{{ patient_address }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% for section in extra_sections %}
+  {% if section.text %}
+  <div class="doc-section">
+    <h3>{{ section.header }}</h3>
+    <p>{{ section.text }}</p>
+  </div>
+  {% endif %}
+  {% endfor %}
+
+<div class="doc-footer">
+  <div class="doc-footer__left">
+    <div class="footer-date">Datum: <strong>{{ datum }}</strong></div>
+  </div>
+  <div class="doc-footer__right">
+    <div class="sig-line"></div>
+    <div class="sig-name">{{ doctor_name }}</div>
+    <div class="doctor-specialty">Specijalista fizikalne medicine i rehabilitacije</div>
+  </div>
+</div>
+
+{% if page2_sections %}
+<div class="page2-wrapper">
+
+  <div class="doc-header">
+      {% if ordination_name %}
+      <div class="ordination-name">{{ ordination_name }}</div>
+      {% endif %}
+      {% if doctor_address or doctor_phone %}
+      <div class="contact">
+        {% if doctor_address %}<span>{{ doctor_address }}</span>{% endif %}
+        {% if doctor_phone %}<span>Tel: {{ doctor_phone }}</span>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <hr>
+
+    <div class="doc-patient">
+      <div class="doc-patient__row">
+        <div class="doc-patient__item">
+          <div class="doc-patient__label">Pacijent</div>
+          <div class="doc-patient__value">{{ patient_name }}</div>
+        </div>
+        <div class="doc-patient__item">
+          <div class="doc-patient__label">Datum rođenja</div>
+          <div class="doc-patient__value">{{ patient_dob }}</div>
+        </div>
+        {% if patient_jmbg %}
+        <div class="doc-patient__item">
+          <div class="doc-patient__label">JMBG</div>
+          <div class="doc-patient__value">{{ patient_jmbg }}</div>
+        </div>
+        {% endif %}
+        {% if patient_address %}
+        <div class="doc-patient__item">
+          <div class="doc-patient__label">Adresa</div>
+          <div class="doc-patient__value">{{ patient_address }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% for section in page2_sections %}
+    {% if section.text %}
+    <div class="doc-section">
+      <h3>{{ section.header }}</h3>
+      <p>{{ section.text }}</p>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+  <div class="doc-footer">
+    <div class="doc-footer__left">
+      <div class="footer-date">Datum: <strong>{{ datum_page2 }}</strong></div>
+    </div>
+    <div class="doc-footer__right">
+      <div class="sig-line"></div>
+      <div class="sig-name">{{ doctor_name }}</div>
+      <div class="doctor-specialty">Specijalista fizikalne medicine i rehabilitacije</div>
+    </div>
+  </div>
+
+</div>
+{% endif %}
+
+</body>
+</html>

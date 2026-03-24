@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Izmena izveštaja</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #F4F6FA;
+      color: #1A1E2D;
+      min-height: 100vh;
+      padding: 32px 16px 64px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    .top { text-align: center; margin-bottom: 28px; }
+    .ordination { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #555; }
+    .patient-name { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+    .field { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6B7A99;
+      margin-bottom: 6px;
+    }
+    input[type="date"], textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #DDE3ED;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+      color: #1A1E2D;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input[type="date"]:focus, textarea:focus {
+      outline: none;
+      border-color: #1565C0;
+    }
+    textarea { resize: none; overflow: hidden; min-height: 80px; }
+    .section-header {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #1565C0;
+      padding: 10px 0 8px;
+      border-bottom: 2px solid #E3F2FD;
+      margin-bottom: 12px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: #1565C0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-submit:hover { background: #0D47A1; }
+    .note { font-size: 13px; color: #6B7A99; text-align: center; margin-top: 12px; }
+    .page2-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 16px;
+      padding: 10px 14px;
+      background: #F4F6FA;
+      border: 2px solid #C5CEDE;
+      border-radius: 10px;
+    }
+    .page2-divider__label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #6B7A99;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="top">
+    {% if ordination_name %}<div class="ordination">{{ ordination_name }}</div>{% endif %}
+    <div class="patient-name">{{ patient.full_name }}</div>
+  </div>
+
+  <form method="POST" id="edit-form">
+    <div class="card">
+      <div class="field">
+        <label>Datum</label>
+        <input type="date" name="datum" value="{{ datum }}" required>
+      </div>
+    </div>
+
+    {% for section in sections %}
+    <div class="card">
+      <div class="section-header">{{ section.header }}</div>
+      <textarea class="section-textarea" data-index="{{ loop.index0 }}"
+                rows="3">{{ section.text }}</textarea>
+    </div>
+    {% endfor %}
+
+    <input type="hidden" name="sections_json" id="sections_json">
+
+    {% if page2_sections %}
+    <div class="page2-divider">
+      <span class="page2-divider__label">Strana 2</span>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>Datum (strana 2)</label>
+        <input type="date" name="datum_page2" value="{{ datum_page2 }}" required>
+      </div>
+    </div>
+    {% for section in page2_sections %}
+    <div class="card">
+      <div class="section-header">{{ section.header }}</div>
+      <textarea class="section-textarea-p2" data-index="{{ loop.index0 }}"
+                rows="3">{{ section.text }}</textarea>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <input type="hidden" name="page2_sections_json" id="page2_sections_json">
+
+    <button type="submit" class="btn-submit">Pošalji izmene</button>
+    <p class="note">Lekar će pregledati i prihvatiti vaše izmene.</p>
+  </form>
+</div>
+<script>
+  // auto-resize textareas
+  document.querySelectorAll('textarea').forEach(ta => {
+    function resize() { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+    ta.addEventListener('input', resize);
+    resize();
+  });
+
+  // serialize sections on submit
+  const sections = {{ sections | tojson }};
+  const page2Sections = {{ page2_sections | tojson }};
+  document.getElementById('edit-form').addEventListener('submit', () => {
+    document.querySelectorAll('.section-textarea').forEach(ta => {
+      const i = parseInt(ta.dataset.index);
+      sections[i].text = ta.value;
+    });
+    document.getElementById('sections_json').value = JSON.stringify(sections);
+
+    document.querySelectorAll('.section-textarea-p2').forEach(ta => {
+      const i = parseInt(ta.dataset.index);
+      page2Sections[i].text = ta.value;
+    });
+    document.getElementById('page2_sections_json').value = JSON.stringify(page2Sections);
+  });
+</script>
+</body>
+</html>

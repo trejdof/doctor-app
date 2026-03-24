@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+{% block title %}{{ patient.full_name }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="patient-header">
+  <a href="{{ url_for('patients.list_patients') }}" class="btn btn--secondary btn--back">
+    &larr; Nazad
+  </a>
+  <div class="patient-header__name">{{ patient.full_name }}</div>
+  <button class="btn btn--secondary" id="btn-edit-toggle">Izmeni podatke</button>
+</div>
+
+{% if regen_failed %}
+<div class="regen-warning">
+  <div class="regen-warning__title">Podaci pacijenta su ažurirani, ali sledeći izveštaji nisu mogli biti regenerisani jer bi sadržaj prešao dozvoljeni broj strana:</div>
+  <ul class="regen-warning__list">
+    {% for r in regen_failed %}
+    <li>
+      <button class="btn-edit-report regen-warning__link" data-report-id="{{ r.id }}">{{ r.title }}</button>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="regen-warning__hint">Otvorite svaki izveštaj, skratite tekst i sačuvajte ponovo.</div>
+</div>
+{% endif %}
+
+<!-- Patient info — display mode -->
+<section class="info-card" id="info-display">
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Datum rođenja</span>
+      <span class="info-value">{{ patient.date_of_birth.strftime('%d.%m.%Y.') }}</span>
+    </div>
+    {% if patient.jmbg %}
+    <div class="info-item">
+      <span class="info-label">JMBG</span>
+      <span class="info-value">{{ patient.jmbg }}</span>
+    </div>
+    {% endif %}
+    {% if patient.email %}
+    <div class="info-item">
+      <span class="info-label">E-mail</span>
+      <span class="info-value">{{ patient.email }}</span>
+    </div>
+    {% endif %}
+    {% if patient.address %}
+    <div class="info-item">
+      <span class="info-label">Adresa</span>
+      <span class="info-value">{{ patient.address }}</span>
+    </div>
+    {% endif %}
+    {% if patient.notes %}
+    <div class="info-item info-item--full">
+      <span class="info-label">Napomene</span>
+      <span class="info-value">{{ patient.notes }}</span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Patient info — edit mode -->
+<section class="info-card info-card--edit" id="info-edit" hidden>
+  <form method="POST" action="{{ url_for('patients.edit_patient', patient_id=patient.id) }}" class="form">
+    <div class="form-row">
+      <div class="form-group form-group--full">
+        <label for="edit_full_name">Ime i prezime <span class="required">*</span></label>
+        <input type="text" id="edit_full_name" name="full_name" class="form-input"
+               value="{{ patient.full_name }}" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="edit_jmbg">JMBG</label>
+        <input type="text" id="edit_jmbg" name="jmbg" class="form-input"
+               maxlength="13" pattern="\d{13}" value="{{ patient.jmbg or '' }}" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="edit_date_of_birth">Datum rođenja</label>
+        <input type="date" id="edit_date_of_birth" name="date_of_birth" class="form-input"
+               value="{{ patient.date_of_birth.isoformat() }}">
+        <span class="field-hint" id="edit-dob-hint"></span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group form-group--full">
+        <label for="edit_address">Adresa</label>
+        <input type="text" id="edit_address" name="address" class="form-input"
+               value="{{ patient.address or '' }}">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group form-group--full">
+        <label for="edit_notes">Napomene</label>
+        <textarea id="edit_notes" name="notes" class="form-input form-textarea"
+                  rows="3">{{ patient.notes or '' }}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn--secondary" id="btn-edit-cancel">Otkaži</button>
+      <button type="submit" class="btn btn--primary">Sačuvaj izmene</button>
+    </div>
+  </form>
+</section>
+
+<!-- Reports section -->
+<section class="reports-section">
+  <div class="reports-header">
+    <h2 class="section-title">Izveštaji</h2>
+    <button class="btn btn--primary btn--large" id="btn-novi-izvestaj">
+      + Novi izveštaj
+    </button>
+  </div>
+
+  <!-- Report workspace (hidden until opened) -->
+  <section class="report-workspace" id="report-workspace" hidden>
+    <div class="workspace-header">
+      <h3 class="workspace-title" id="workspace-title">Novi izveštaj</h3>
+      <button type="button" class="btn btn--secondary" id="btn-close-workspace">Zatvori</button>
+    </div>
+
+    <div class="workspace-body">
+
+      <!-- Form column -->
+      <div class="workspace-form-col">
+        <form
+          id="report-form"
+          method="POST"
+          action="{{ url_for('reports.new_report', patient_id=patient.id) }}"
+          data-new-url="{{ url_for('reports.new_report', patient_id=patient.id) }}"
+          data-edit-url-tpl="{{ url_for('reports.edit_report', patient_id=patient.id, report_id=0) }}"
+          data-preview-url="{{ url_for('reports.preview', patient_id=patient.id) }}"
+          data-data-url-tpl="{{ url_for('reports.report_data', patient_id=patient.id, report_id=0) }}"
+          data-pages-url="{{ url_for('reports.check_pages', patient_id=patient.id) }}"
+        >
+          {% if patient.reports %}
+          <div class="form-group">
+            <label for="kopiraj-select">Kopiraj iz starog izveštaja</label>
+            <select id="kopiraj-select" class="form-input">
+              <option value="">— Novi izveštaj —</option>
+              {% for r in patient.reports %}
+              <option value="{{ r.id }}">{{ r.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <hr class="form-divider">
+          {% endif %}
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="datum">Datum <span class="required">*</span></label>
+              <input type="date" name="datum" id="datum" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="naslov">Naslov (opciono)</label>
+              <input type="text" name="naslov" id="naslov" class="form-input"
+                     placeholder="Auto iz dijagnoze">
+            </div>
+          </div>
+
+          <div id="extra-sections-container"></div>
+
+          <button type="button" class="btn-add-section" id="btn-add-section">+ Dodaj sekciju</button>
+          <button type="button" class="btn-add-page2" id="btn-add-page2">+ Dodaj drugu stranicu</button>
+
+          <input type="hidden" name="extra_sections" id="extra_sections" value="[]">
+
+          <div id="page2-area" hidden>
+            <div class="page2-divider">
+              <span class="page2-divider__label">Strana 2</span>
+              <button type="button" class="btn btn--secondary" id="btn-remove-page2">× Ukloni drugu stranicu</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="datum_page2">Datum (strana 2) <span class="required">*</span></label>
+                <input type="date" name="datum_page2" id="datum_page2" class="form-input">
+              </div>
+            </div>
+            <div id="page2-sections-container"></div>
+            <button type="button" class="btn-add-section" id="btn-add-section-p2">+ Dodaj sekciju</button>
+          </div>
+
+          <input type="hidden" name="page2_sections" id="page2_sections" value="[]">
+
+          <div id="submit-error" class="submit-error" hidden></div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn--secondary" id="btn-cancel-report">Otkaži</button>
+            <button type="submit" class="btn btn--primary btn--large" id="btn-submit-report">
+              Sačuvaj i generiši PDF
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Preview column -->
+      <div class="workspace-preview-col">
+        <div class="preview-header">
+          <span class="preview-label">Pregled dokumenta</span>
+          <span id="page-count-badge" class="page-count-badge" hidden></span>
+        </div>
+        <iframe id="report-preview" class="report-preview-frame" title="Pregled izveštaja"></iframe>
+      </div>
+
+    </div>
+  </section>
+
+  {% if patient.reports %}
+    <ul class="report-list" id="report-list">
+      {% for report in patient.reports %}
+        <li class="report-item">
+          <div class="report-item__info">
+            <span class="report-item__title">{{ report.title }}</span>
+            <span class="report-item__date">{{ report.created_at.strftime('%d.%m.%Y. u %H:%M') }}</span>
+          </div>
+          <div class="report-item__actions">
+            <a href="{{ url_for('reports.serve_pdf', patient_id=patient.id, report_id=report.id) }}"
+               target="_blank" class="btn btn--secondary">
+              Otvori PDF
+            </a>
+            <button class="btn btn--secondary btn-edit-report"
+                    data-report-id="{{ report.id }}">
+              Uredi
+            </button>
+            {% set share = report.active_share %}
+            {% if share %}
+              {% if share.pending_json %}
+              <button class="btn btn--primary btn-review-changes"
+                      data-report-id="{{ report.id }}"
+                      data-patient-id="{{ patient.id }}">
+                Pregled izmena
+              </button>
+              {% endif %}
+              <button class="btn btn--secondary btn-copy-share"
+                      data-url="{{ url_for('sharing.patient_edit', token=share.token, _external=True) }}">
+                Kopiraj link
+              </button>
+              <button class="btn btn--secondary btn-close-share"
+                      data-report-id="{{ report.id }}"
+                      data-patient-id="{{ patient.id }}">
+                Zatvori link
+              </button>
+            {% else %}
+              <button class="btn btn--secondary btn-share"
+                      data-report-id="{{ report.id }}"
+                      data-patient-id="{{ patient.id }}">
+                Podeli
+              </button>
+            {% endif %}
+            <form method="POST"
+                  action="{{ url_for('reports.delete_report', patient_id=patient.id, report_id=report.id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('Obrisati izveštaj?')">
+              <button type="submit" class="btn btn--danger">Obriši</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state empty-state--inline" id="empty-reports">
+      <p>Nema izveštaja za ovog pacijenta.</p>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Danger zone -->
+<section class="danger-zone">
+  <details>
+    <summary class="danger-zone__summary">Opasna zona</summary>
+    <div class="danger-zone__content">
+      <p>Brisanje pacijenta uklanja zapis iz baze. Fajlovi na disku ostaju.</p>
+      <form method="POST"
+            action="{{ url_for('patients.delete_patient', patient_id=patient.id) }}"
+            onsubmit="return confirm('Obrisati pacijenta {{ patient.full_name }}?')">
+        <button type="submit" class="btn btn--danger">Obriši pacijenta</button>
+      </form>
+    </div>
+  </details>
+</section>
+<!-- Review changes modal -->
+<dialog class="modal" id="review-modal">
+  <div class="modal__header">
+    <h2>Predložene izmene</h2>
+    <button class="modal__close" id="review-modal-close">&times;</button>
+  </div>
+  <div class="modal__body" id="review-modal-body" style="padding: 20px 24px 24px;">
+  </div>
+  <div class="modal__footer" style="display:flex; gap:12px; justify-content:flex-end; padding: 0 24px 20px;">
+    <button class="btn btn--secondary" id="btn-reject-changes">Odbij</button>
+    <button class="btn btn--primary" id="btn-approve-changes">Prihvati izmene</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/patient_detail.js') }}"></script>
+{% endblock %}

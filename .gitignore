@@ -1,0 +1,8 @@
+venv/
+instance/
+__pycache__/
+*.pyc
+*.pyo
+.env
+data/patients/*/
+data/backups/
