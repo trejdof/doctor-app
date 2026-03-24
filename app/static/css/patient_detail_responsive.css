@@ -17,8 +17,10 @@
     justify-content: center;
   }
 
-  .workspace-body {
+  .workspace-body,
+  .workspace-body--preview-hidden {
     grid-template-columns: 1fr;
+    padding: 0;
   }
 
   .workspace-header {
