@@ -1,0 +1,42 @@
+@media (max-width: 600px) {
+  .report-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-item__actions {
+    flex-shrink: 1;
+  }
+
+  .report-item__actions .btn,
+  .report-item__actions form,
+  .report-item__actions button {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .workspace-body {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .patient-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .patient-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .diff-row {
+    grid-template-columns: 1fr;
+  }
+}

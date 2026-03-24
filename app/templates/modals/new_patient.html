@@ -1,0 +1,42 @@
+<dialog class="modal" id="modal-novi-pacijent">
+  <div class="modal__header">
+    <h2>Novi pacijent</h2>
+    <button class="modal__close" id="btn-cancel" type="button" aria-label="Zatvori">&times;</button>
+  </div>
+  <form method="POST" action="{{ url_for('patients.new_patient') }}" class="form">
+    <div class="form-row">
+      <div class="form-group form-group--full">
+        <label for="full_name">Ime i prezime <span class="required">*</span></label>
+        <input type="text" id="full_name" name="full_name" class="form-input" required autofocus>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="jmbg">JMBG</label>
+        <input type="text" id="jmbg" name="jmbg" class="form-input"
+               maxlength="13" pattern="\d{13}" placeholder="13 cifara" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="date_of_birth">Datum rođenja</label>
+        <input type="date" id="date_of_birth" name="date_of_birth" class="form-input">
+        <span class="field-hint" id="dob-hint">Unesite JMBG za automatsko popunjavanje</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group form-group--full">
+        <label for="address">Adresa</label>
+        <input type="text" id="address" name="address" class="form-input">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group form-group--full">
+        <label for="notes">Napomene</label>
+        <textarea id="notes" name="notes" class="form-input form-textarea" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn--secondary" id="btn-cancel-form">Otkaži</button>
+      <button type="submit" class="btn btn--primary btn--large">Sačuvaj pacijenta</button>
+    </div>
+  </form>
+</dialog>

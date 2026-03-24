@@ -1,0 +1,30 @@
+.danger-zone {
+  margin-top: 48px;
+  border-top: 2px solid var(--color-border);
+  padding-top: 16px;
+}
+
+.danger-zone__summary {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.danger-zone__summary:hover { color: var(--color-danger); }
+
+.danger-zone__content {
+  margin-top: 16px;
+  padding: 20px;
+  background: var(--color-danger-light);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.danger-zone__content p {
+  color: var(--color-danger);
+  font-size: 14px;
+}

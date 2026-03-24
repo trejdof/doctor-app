@@ -1,7 +1,14 @@
 {% extends 'base.html' %}
 {% block title %}{{ patient.full_name }}{% endblock %}
 {% block extra_css %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail_header.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail_info.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail_reports.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail_workspace.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail_sections.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail_sharing.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail_danger.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_detail_responsive.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -280,21 +287,9 @@
     </div>
   </details>
 </section>
-<!-- Review changes modal -->
-<dialog class="modal" id="review-modal">
-  <div class="modal__header">
-    <h2>Predložene izmene</h2>
-    <button class="modal__close" id="review-modal-close">&times;</button>
-  </div>
-  <div class="modal__body" id="review-modal-body" style="padding: 20px 24px 24px;">
-  </div>
-  <div class="modal__footer" style="display:flex; gap:12px; justify-content:flex-end; padding: 0 24px 20px;">
-    <button class="btn btn--secondary" id="btn-reject-changes">Odbij</button>
-    <button class="btn btn--primary" id="btn-approve-changes">Prihvati izmene</button>
-  </div>
-</dialog>
+{% include 'modals/review_changes.html' %}
 {% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('static', filename='js/patient_detail.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/patient_detail/main.js') }}"></script>
 {% endblock %}

@@ -1,0 +1,80 @@
+.btn-add-section {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.btn-add-section:hover { background: #BBDEFB; }
+
+.btn-add-page2 {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6B7A99;
+  background: #F4F6FA;
+  border: 2px dashed #C5CEDE;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.btn-add-page2:hover { background: #E8ECF4; border-color: #9AA3B5; }
+
+.page2-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 16px;
+  padding: 10px 14px;
+  background: #F4F6FA;
+  border: 2px solid #C5CEDE;
+  border-radius: var(--radius);
+}
+
+.page2-divider__label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #6B7A99;
+}
+
+.extra-section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 12px 12px 12px 14px;
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.section-header-input {
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.btn-remove-section {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0 4px;
+}
+.btn-remove-section:hover { color: var(--color-danger); }

@@ -1,0 +1,53 @@
+.reports-section {
+  margin-bottom: 32px;
+}
+
+.reports-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  transition: border-color 0.15s;
+}
+
+.report-item:hover { border-color: var(--color-primary); }
+
+.report-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.report-item__title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.report-item__date {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.report-item__actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}

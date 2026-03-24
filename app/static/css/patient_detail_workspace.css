@@ -1,0 +1,116 @@
+.report-workspace {
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-lg);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.report-workspace--overflow {
+  border-color: var(--color-danger);
+  background: #FFF5F5;
+}
+
+.workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.workspace-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.workspace-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.preview-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+}
+
+.page-count-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.page-count-badge--ok    { background: #E8F5E9; color: #2E7D32; }
+.page-count-badge--error { background: #FFEBEE; color: #C62828; }
+
+.report-preview-frame {
+  width: 100%;
+  height: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+  display: block;
+  overflow: hidden;
+}
+
+.regen-warning {
+  background: #FFF8E1;
+  border: 2px solid #F9A825;
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.regen-warning__title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #E65100;
+  margin-bottom: 10px;
+}
+
+.regen-warning__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.regen-warning__link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1565C0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-align: left;
+}
+.regen-warning__link:hover { color: #0D47A1; }
+
+.regen-warning__hint {
+  font-size: 13px;
+  color: #795548;
+}
+
+.form-divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 12px 0 16px;
+}
