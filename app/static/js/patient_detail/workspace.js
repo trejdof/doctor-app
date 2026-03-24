@@ -18,9 +18,11 @@ const datumField     = document.getElementById('datum');
 const datumPage2Field = document.getElementById('datum_page2');
 const kopirajSelect  = document.getElementById('kopiraj-select');
 const workspaceTitle = document.getElementById('workspace-title');
-const btnNovi        = document.getElementById('btn-novi-izvestaj');
-const btnClose       = document.getElementById('btn-close-workspace');
-const btnCancel      = document.getElementById('btn-cancel-report');
+const btnNovi          = document.getElementById('btn-novi-izvestaj');
+const btnClose         = document.getElementById('btn-close-workspace');
+const btnCancel        = document.getElementById('btn-cancel-report');
+const btnTogglePreview = document.getElementById('btn-toggle-preview');
+const workspaceBody    = workspace.querySelector('.workspace-body');
 const submitBtn      = document.getElementById('btn-submit-report');
 const pageCountBadge = document.getElementById('page-count-badge');
 const submitError    = document.getElementById('submit-error');
@@ -36,8 +38,25 @@ function autoResizeFrame() {
 
 previewFrame.addEventListener('load', autoResizeFrame);
 
+function isPreviewVisible() {
+  return !workspaceBody.classList.contains('workspace-body--preview-hidden');
+}
+
+function setPreviewVisible(visible) {
+  workspaceBody.classList.toggle('workspace-body--preview-hidden', !visible);
+  if (btnTogglePreview) {
+    btnTogglePreview.textContent = visible ? 'Sakrij pregled' : 'Prikaži pregled';
+  }
+  if (visible) updatePreview();
+}
+
+// Hidden by default
+workspaceBody.classList.add('workspace-body--preview-hidden');
+
+btnTogglePreview?.addEventListener('click', () => setPreviewVisible(!isPreviewVisible()));
+
 export const updatePreview = debounce(async () => {
-  if (workspace.hidden) return;
+  if (workspace.hidden || !isPreviewVisible()) return;
   try {
     const res = await fetch(PREVIEW_URL, { method: 'POST', body: new FormData(reportForm) });
     if (res.ok) previewFrame.srcdoc = await res.text();
@@ -80,13 +99,20 @@ const checkPages = debounce(async () => {
   try {
     const res  = await fetch(PAGES_URL, { method: 'POST', body: new FormData(reportForm) });
     const data = await res.json();
-    const maxPages = page2Area && !page2Area.hidden ? 2 : 1;
-    const pages    = data.pages || 1;
-    if (pages > maxPages) {
-      setPageBadge('error', `Previše teksta! Skratite sadržaj (${pages} ${pages === 1 ? 'strana' : 'strane'} — max ${maxPages})`);
+
+    const p1over = data.page1 > 1;
+    const p2over = data.page2 !== null && data.page2 !== undefined && data.page2 > 1;
+
+    if (p1over || p2over) {
+      let msg = 'Previše teksta! ';
+      if (p1over && p2over) msg += 'Strana 1 i Strana 2 su prepune.';
+      else if (p1over)      msg += `Strana 1 je prepuna (${data.page1} strane).`;
+      else                  msg += `Strana 2 je prepuna (${data.page2} strane).`;
+      setPageBadge('error', msg);
       submitBtn.disabled = true;
     } else {
-      setPageBadge('ok', pages === 1 ? '1 strana' : `${pages} strane`);
+      const label = data.page2 !== null && data.page2 !== undefined ? '2 strane' : '1 strana';
+      setPageBadge('ok', label);
       submitBtn.disabled = false;
       clearSubmitError();
     }
@@ -165,6 +191,7 @@ export function closeWorkspace() {
   clearPageBadge();
   clearSubmitError();
   previewFrame.srcdoc = '';
+  setPreviewVisible(false);
 }
 
 if (datumField) datumField.value = today();

@@ -34,6 +34,15 @@
   align-items: start;
 }
 
+.workspace-body--preview-hidden {
+  grid-template-columns: 1fr;
+  padding: 0 12%;
+}
+
+.workspace-body--preview-hidden .workspace-preview-col {
+  display: none;
+}
+
 .preview-header {
   display: flex;
   align-items: center;

@@ -19,9 +19,29 @@ def preview(patient_id):
 
 @reports_bp.route('/pacijenti/<int:patient_id>/izvestaji/stranice', methods=['POST'])
 def check_pages(patient_id):
+    import json
     patient = db.get_or_404(Patient, patient_id)
-    html = service.render_report_html(patient, request.form.to_dict())
-    return jsonify({'pages': service.count_pages(html)})
+    form = request.form.to_dict()
+
+    # Page 1: render without page 2 sections
+    p1_html = service.render_report_html(patient, {**form, 'page2_sections': '[]'})
+    page1 = service.count_pages(p1_html)
+
+    # Page 2: only render if it has any content
+    page2 = None
+    try:
+        p2_list = json.loads(form.get('page2_sections', '[]') or '[]')
+        has_page2 = any(s.get('text', '').strip() for s in p2_list if isinstance(s, dict))
+    except (ValueError, TypeError):
+        has_page2 = False
+    if has_page2:
+        p2_html = service.render_report_html(
+            patient,
+            {**form, 'extra_sections': form.get('page2_sections', '[]'), 'page2_sections': '[]'},
+        )
+        page2 = service.count_pages(p2_html)
+
+    return jsonify({'page1': page1, 'page2': page2})
 
 
 @reports_bp.route('/pacijenti/<int:patient_id>/izvestaji/novi', methods=['POST'])

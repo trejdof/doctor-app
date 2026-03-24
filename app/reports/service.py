@@ -81,14 +81,24 @@ def count_pages(html: str) -> int:
 
 
 def _write_pdf(patient: Patient, data: dict, pdf_path: Path) -> None:
+    import copy
+
+    # Check page 1 independently
+    p1_data = {**data, 'page2_sections': '[]'}
+    p1_pages = count_pages(render_report_html(patient, p1_data))
+    if p1_pages > 1:
+        raise ValueError(f'Strana 1 prelazi jednu A4 stranu ({p1_pages} strane). Skratite tekst.')
+
+    # Check page 2 independently (only if it has content)
+    raw_p2 = _parse_sections(data.get('page2_sections'))
+    if any(s.get('text', '').strip() for s in raw_p2):
+        p2_data = {**data, 'extra_sections': data.get('page2_sections', '[]'), 'page2_sections': '[]'}
+        p2_pages = count_pages(render_report_html(patient, p2_data))
+        if p2_pages > 1:
+            raise ValueError(f'Strana 2 prelazi jednu A4 stranu ({p2_pages} strane). Skratite tekst.')
+
     html = render_report_html(patient, data)
-    doc = weasyprint.HTML(string=html, base_url='/').render()
-    pages = len(doc.pages)
-    if pages > 2:
-        raise ValueError(
-            f'Izveštaj prelazi dve A4 strane ({pages} strane). Skratite tekst.'
-        )
-    doc.write_pdf(str(pdf_path))
+    weasyprint.HTML(string=html, base_url='/').write_pdf(str(pdf_path))
 
 
 def create_report(patient: Patient, data: dict) -> Report:
